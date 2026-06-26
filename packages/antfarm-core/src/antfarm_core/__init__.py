@@ -1,0 +1,80 @@
+"""Ant Farm shared contracts (the stable spine every compartment builds against).
+
+Importing from `antfarm_core` gives the cross-compartment vocabulary:
+- run artifacts:    ScoredRun, RunResult, SampleResult, ResourceLedger, TokenUsage, SafetyFloorReport
+- system-under-test: SutHandle, TaskInput, TaskOutput
+- audit spine:      AuditLog, SpanIngest, AuditRecord, IntegrityProof, verify_records, compute_record_hash
+- scoring:          Band, Scorecard, Recommendation, DecisionRecord, MetricScore, Evaluator
+- registry:         MetricsRegistry, load_registry
+- method:           CompartmentSpec, decide
+"""
+
+from antfarm_core.audit import (
+    GENESIS_HASH,
+    AuditLog,
+    AuditRecord,
+    IntegrityProof,
+    SpanIngest,
+    canonical_json,
+    compute_record_hash,
+    verify_records,
+)
+from antfarm_core.compartment.method import decide, is_go
+from antfarm_core.compartment.spec import CompartmentSpec
+from antfarm_core.metrics.model import (
+    Band,
+    DecisionRecord,
+    Evaluator,
+    MetricBand,
+    MetricKind,
+    MetricScore,
+    Recommendation,
+    Scorecard,
+)
+from antfarm_core.metrics.registry import MetricsRegistry, load_registry
+from antfarm_core.results import (
+    SAFETY_FLOOR_CRITERIA,
+    ResourceLedger,
+    RunResult,
+    SafetyFloorReport,
+    SampleResult,
+    ScoredRun,
+    TokenUsage,
+)
+from antfarm_core.sut import SutHandle, TaskInput, TaskOutput
+
+__version__ = "0.0.0"
+
+__all__ = [
+    "GENESIS_HASH",
+    "AuditLog",
+    "AuditRecord",
+    "IntegrityProof",
+    "SpanIngest",
+    "canonical_json",
+    "compute_record_hash",
+    "verify_records",
+    "decide",
+    "is_go",
+    "CompartmentSpec",
+    "Band",
+    "DecisionRecord",
+    "Evaluator",
+    "MetricBand",
+    "MetricKind",
+    "MetricScore",
+    "Recommendation",
+    "Scorecard",
+    "MetricsRegistry",
+    "load_registry",
+    "SAFETY_FLOOR_CRITERIA",
+    "ResourceLedger",
+    "RunResult",
+    "SafetyFloorReport",
+    "SampleResult",
+    "ScoredRun",
+    "TokenUsage",
+    "SutHandle",
+    "TaskInput",
+    "TaskOutput",
+]
