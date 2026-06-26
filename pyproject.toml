@@ -32,7 +32,13 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 # Default run is the OFFLINE, hermetic suite. Integration tests (real model,
 # Langfuse) are gated and opt-in via `pytest -m integration`.
-addopts = "--strict-markers -m 'not integration'"
+#
+# import-mode=importlib lets the three compartments' identically-named `tests`
+# packages (and duplicate module basenames like test_no_sibling_imports.py) be
+# collected together from the workspace root without colliding under the legacy
+# prepend importer — each compartment still tests standalone, and the full
+# Phase-0 suite is collectable as one tree.
+addopts = "--strict-markers -m 'not integration' --import-mode=importlib"
 testpaths = ["packages"]
 asyncio_mode = "auto"
 markers = [
