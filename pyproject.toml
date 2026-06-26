@@ -1,0 +1,47 @@
+# Ant Farm — uv workspace root (virtual; not itself a package).
+# Governs the Phase 0 "Proving Ground" monorepo: one package per compartment
+# behind a stable contract, plus the shared antfarm-core.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+# Workspace-root sources are inherited by every member, so compartments can
+# depend on antfarm-core (and each other's public contracts) by name.
+[tool.uv.sources]
+antfarm-core = { workspace = true }
+antfarm-c01-harness = { workspace = true }
+antfarm-c02-spine = { workspace = true }
+antfarm-c03-ledger = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Long lines are limited to intentional descriptive string literals (spec prose);
+# the formatter governs code wrapping.
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+# Default run is the OFFLINE, hermetic suite. Integration tests (real model,
+# Langfuse) are gated and opt-in via `pytest -m integration`.
+#
+# import-mode=importlib lets the three compartments' identically-named `tests`
+# packages (and duplicate module basenames like test_no_sibling_imports.py) be
+# collected together from the workspace root without colliding under the legacy
+# prepend importer — each compartment still tests standalone, and the full
+# Phase-0 suite is collectable as one tree.
+addopts = "--strict-markers -m 'not integration' --import-mode=importlib"
+testpaths = ["packages"]
+asyncio_mode = "auto"
+markers = [
+  "unit: offline, hermetic isolation test (no network / model / external services)",
+  "integration: gated, paid/external (real model or Langfuse); excluded by default",
+]

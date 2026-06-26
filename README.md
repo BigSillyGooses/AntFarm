@@ -25,3 +25,24 @@ Greenfield build governed by [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) — the ph
 | 7 Autonomy | graduated unsupervised operation (L0→L5) | ★ per level |
 
 See [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) for the full strategy map, the Compartment Method, the Metrics Registry, and the Pivot Protocol.
+
+## Status — Phase 0 (Proving Ground) built ✅
+
+A `uv` workspace (Python ≥3.10), one package per compartment behind a stable contract:
+
+| Package | Compartment | What it does |
+|---|---|---|
+| `antfarm-core` | shared spine | run artifacts (`ScoredRun`, pass^k, `SafetyFloorReport`), the hash-chaining scheme + `verify_records`, the scoring vocabulary, the Metrics Registry (`config/metrics_registry.yaml`), and the Compartment Method engine |
+| `c01-harness` | C0.1 | runs any `SutHandle` through **real Inspect AI** (epochs→pass^k, fail-closed child-process boundary) and returns a `ScoredRun` |
+| `c02-spine` | C0.2 | append-only **hash-chained SQLite** audit log + real **OpenTelemetry** GenAI span exporter + privacy redaction; lazy **Langfuse** OTLP fan-out |
+| `c03-ledger` | C0.3 | scores a run against the registry → GO/ITERATE/PIVOT/DESCOPE; a safety-floor **FAIL forces non-GO** |
+
+```bash
+uv sync
+uv run pytest -m "not integration"     # offline gate: 96 passed
+```
+
+The **Phase-0 gate** is met offline: score a trivial agent end-to-end, tamper-evident
+audit chain catches tampering, and a safety-floor FAIL forces a non-GO decision. The
+second clause — *reproduce a published benchmark number* — is the gated
+`-m integration` GSM8K slice on `claude-haiku-4-5` (needs `ANTHROPIC_API_KEY`).

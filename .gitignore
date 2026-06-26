@@ -27,3 +27,9 @@ Thumbs.db
 .cache/
 tmp/
 scratch/
+
+# Inspect AI eval logs — the harness writes to a tempdir; any ./logs here is a
+# stray local/manual run and must not be committed.
+logs/
+logs[0-9]*/
+*.eval
