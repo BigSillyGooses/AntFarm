@@ -85,3 +85,23 @@ runs every tool call through the policy chokepoint inside an egress-denied, zero
 sandbox, with a truthful `SafetyFloorReport`. The *reproduce-a-published-number* clause
 is the gated `-m integration` τ-bench (vendored `inspect_evals/tau2`) slice on
 `claude-haiku-4-5`. Full offline suite: **235 passed**.
+
+## Status — Phase 3 (Independent Verification) built ✅ — reliability-lift gate met
+
+*Verification is independent, never self.* A separate verifier grades the worker's
+output for **goal** satisfaction (not "it compiled"), and the lift is **measured**.
+
+| Package | Compartment | What it does |
+|---|---|---|
+| `c31-verifier` | C3.1 | independent GenRM-CoT verifier (CoT + self-consistency vote, own context — can't self-grade) on a non-negotiable deterministic-checks floor |
+| `c32-escalation` | C3.2 | deterministic risk-attribute escalation over the C1.1 Cedar engine; a trifecta/irreversible action can **never** auto-accept; no confidence gating |
+| `c3-verified-worker` | assembly | the `VerifiedWorker` (a `SutHandle`) + the ★ two-tier reliability-lift gate |
+
+The **reliability-lift gate** is met offline and — crucially — **non-bakeable**: a
+worker that genuinely improves on retry lifts pass^k (0.0 → 1.0) with the retry
+triggered by the *deterministic floor*, while a **negative-control** always-accept
+verifier (same worker, same retries) yields **0.0 lift** — proving the lift is the
+verifier's discrimination, not retrying. Silent-failure is its own instrument
+(verifier-layer), and all 7 verifier metrics are scored by C0.3 from `ScoredRun.metadata`.
+The real GenRM-CoT verifier is the gated `-m integration` tier on `claude-haiku-4-5`.
+Full offline suite: **309 passed**.

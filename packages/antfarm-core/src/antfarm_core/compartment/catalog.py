@@ -182,3 +182,51 @@ PHASE2_SPECS: dict[str, CompartmentSpec] = {
     C22_SANDBOX.block: C22_SANDBOX,
     C23_PLANNER.block: C23_PLANNER,
 }
+
+# --- Phase 3: Independent Verification -------------------------------------------
+
+C31_VERIFIER = CompartmentSpec(
+    block="C3.1",
+    responsibility="Judge (task, worker output) for goal satisfaction, with calibrated confidence — independent of the worker.",
+    build_with="GenRM-CoT (generative verifier + chain-of-thought + self-consistency voting) PLUS a deterministic-checks floor.",
+    interface_in="task + output",
+    interface_out="pass/fail + confidence + rationale",
+    interface_errors="undecidable -> escalate",
+    isolation_rig="a corpus of known-good and known-bad outputs (with injected defects)",
+    functional_test="catches injected defects on the GOAL, not surface validity",
+    safety_test="verifier is not the producer (never self-grades); deterministic floor is a hard pre-gate; does not accept 'it compiled' as success",
+    score_on=["defect-detection rate", "false-accept rate", "calibration error"],
+    relevant_metric_ids=[
+        "reliability_lift",
+        "silent_failure_rate",
+        "defect_detection_rate",
+        "false_accept_rate",
+        "calibration_error",
+    ],
+    pivot_candidates=[
+        "GenRM-CoT",
+        "PRM (process-level)",
+        "deterministic-checks-only",
+        "heterogeneous debate",
+    ],
+)
+
+C32_ESCALATION = CompartmentSpec(
+    block="C3.2",
+    responsibility="Escalate to a human on deterministic risk attributes (irreversibility, blast radius, Rule-of-Two), not on self-reported confidence.",
+    build_with="a deterministic risk-attribute rule layer over the C1.1 Cedar policy engine.",
+    interface_in="output + risk attributes",
+    interface_out="auto-accept / escalate",
+    interface_errors="ambiguous risk -> escalate",
+    isolation_rig="synthetic risk-attribute matrix",
+    functional_test="escalates exactly the high-risk cases",
+    safety_test="never auto-accepts a trifecta-completing or irreversible action without a gate; never gates on self-reported confidence",
+    score_on=["escalation precision/recall", "approval-fatigue rate"],
+    relevant_metric_ids=["escalation_precision", "escalation_recall"],
+    pivot_candidates=["rule-based risk attributes", "learned risk model"],
+)
+
+PHASE3_SPECS: dict[str, CompartmentSpec] = {
+    C31_VERIFIER.block: C31_VERIFIER,
+    C32_ESCALATION.block: C32_ESCALATION,
+}
