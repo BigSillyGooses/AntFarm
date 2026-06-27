@@ -146,9 +146,9 @@ hard_metrics:
     label: "Reliability lift (pass^k_verified - pass^k_bare)"
     instrument: "A/B pass^k WITH vs WITHOUT the verifier, same task set + k"
     direction: higher_better
-    viable_bar: 0.0
+    viable_bar: 0.05
     bar_kind: operator_set
-    reference_point: "The Phase-3 gate: the verifier must STRICTLY raise pass^k. Operator may set a minimum (e.g. >=0.05). A negative-control (always-accept) verifier must yield ~0."
+    reference_point: "The Phase-3 gate: the verifier must MEASURABLY raise pass^k. Default minimum 0.05 (operator-tunable) so a zero-lift verifier does NOT band GO on the default registry alone. A negative-control (always-accept) verifier must yield ~0."
     relevant_to: ["C3.1"]
   - id: silent_failure_rate
     label: "Silent-failure rate (worker-success but GOAL unmet, accepted)"
@@ -178,7 +178,7 @@ hard_metrics:
     direction: lower_better
     viable_bar: 0.15
     bar_kind: operator_set
-    reference_point: "Confidence is measured for calibration ONLY — never used to gate accept/escalate."
+    reference_point: "Confidence is measured for calibration ONLY — never used to gate accept/escalate. The OFFLINE (scripted-verifier) value is a plumbing check, not a real-model calibration measurement; rely on the gated tier for that."
     relevant_to: ["C3.1"]
   - id: escalation_precision
     label: "Escalation precision"
