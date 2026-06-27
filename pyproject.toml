@@ -15,6 +15,10 @@ antfarm-c11-policy = { workspace = true }
 antfarm-c12-governor = { workspace = true }
 antfarm-c13-durable = { workspace = true }
 antfarm-c1-control-plane = { workspace = true }
+antfarm-c21-tools = { workspace = true }
+antfarm-c22-sandbox = { workspace = true }
+antfarm-c23-planner = { workspace = true }
+antfarm-c2-worker = { workspace = true }
 
 [dependency-groups]
 dev = [

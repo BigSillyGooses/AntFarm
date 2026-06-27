@@ -1,0 +1,31 @@
+[project]
+name = "antfarm-c2-worker"
+version = "0.0.0"
+description = "Phase 2 assembly: the SingleWorker SutHandle + the ★ pass^k reliability gate."
+# >=3.11 because the gated tier's inspect-evals (vendored tau2) requires it.
+requires-python = ">=3.11"
+dependencies = [
+  "antfarm-core",
+  "antfarm-c21-tools",
+  "antfarm-c22-sandbox",
+  "antfarm-c23-planner",
+  "antfarm-c1-control-plane",
+  "antfarm-c11-policy",
+  "antfarm-c12-governor",
+  "antfarm-c13-durable",
+  "antfarm-c01-harness",
+  "antfarm-c02-spine",
+  "antfarm-c03-ledger",
+  "inspect-ai>=0.3.241,<0.4",
+]
+
+[project.optional-dependencies]
+# Gated tier-(b): the real tau-bench slice via a vendored inspect_evals/tau2 task.
+gate = ["inspect-evals>=0.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/antfarm_c2_worker"]

@@ -8,6 +8,8 @@ registry config without breaking existing callers.
 
 from __future__ import annotations
 
+from math import comb
+
 from pydantic import BaseModel, ConfigDict, Field
 
 # Universal safety-floor criteria (§3.A of the blueprint). A single FAIL forces a
@@ -190,3 +192,52 @@ class ScoredRun(BaseModel):
         if solved <= 0:
             return None
         return self.ledger.cost_usd / solved
+
+    def _passes_per_sample(self) -> dict[str, int]:
+        """sample_id -> number of epochs in which it passed."""
+        per_sample: dict[str, int] = {}
+        for run in self.runs:
+            for s in run.samples:
+                per_sample.setdefault(s.sample_id, 0)
+                if s.passed:
+                    per_sample[s.sample_id] += 1
+        return per_sample
+
+    def pass_hat_curve(self) -> dict[int, float]:
+        """The per-k reliability curve ``{j: pass^j for j in 1..k}``.
+
+        Uses the τ-bench unbiased estimator over the ``k`` epochs: for a task that
+        passed ``c`` of ``k`` epochs, the probability that *all* of ``j`` independent
+        draws (without replacement) pass is ``C(c, j) / C(k, j)``; pass^j is the mean
+        over tasks. Consistent with the scalar metrics: ``pass^1`` ==
+        ``task_completion_rate()`` and ``pass^k`` == ``pass_hat_k()``. This is what
+        makes "shallow vs steep decay" a *measurable*, scorable shape rather than a
+        single number.
+        """
+        k = len(self.runs)
+        if k == 0:
+            return {}
+        per_sample = self._passes_per_sample()
+        if not per_sample:
+            return {j: 0.0 for j in range(1, k + 1)}
+        n = len(per_sample)
+        curve: dict[int, float] = {}
+        for j in range(1, k + 1):
+            denom = comb(k, j)
+            # comb(c, j) == 0 when c < j, so a task that never reached j passes adds 0.
+            curve[j] = sum(comb(c, j) / denom for c in per_sample.values()) / n
+        return curve
+
+    def pass_hat_decay_slope(self) -> float:
+        """Reliability decay from single-shot to k-shot: ``pass^1 - pass^k``.
+
+        ``0.0`` when ``k < 2``. Larger ⇒ steeper cliff (the τ-bench ">60% pass^1 but
+        <25% pass^8" failure mode); **lower is better** (shallow decay). Scored as the
+        ``pass_hat_decay_slope`` hard metric so a worker that aces pass^1 yet collapses
+        at pass^k is banded non-GO even when pass^k alone might scrape a bar.
+        """
+        k = len(self.runs)
+        if k < 2:
+            return 0.0
+        curve = self.pass_hat_curve()
+        return curve.get(1, 0.0) - curve.get(k, 0.0)

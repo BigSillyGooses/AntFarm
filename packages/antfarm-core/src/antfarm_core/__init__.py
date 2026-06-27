@@ -25,6 +25,7 @@ from antfarm_core.control import (
     ActionRequest,
     ConsumptionSample,
     Decision,
+    Disposer,
     DurableExecutor,
     EmergencyStop,
     GovernorVerdict,
@@ -57,6 +58,19 @@ from antfarm_core.results import (
     TokenUsage,
 )
 from antfarm_core.sut import SutHandle, TaskInput, TaskOutput
+from antfarm_core.worker import (
+    Plan,
+    Planner,
+    PlanRevision,
+    Sandbox,
+    SandboxResult,
+    SandboxSpec,
+    Subgoal,
+    ToolBroker,
+    ToolCall,
+    ToolResult,
+    ToolSpec,
+)
 
 __version__ = "0.0.0"
 
@@ -106,4 +120,17 @@ __all__ = [
     "ResourceGovernor",
     "EmergencyStop",
     "DurableExecutor",
+    "Disposer",
+    # single worker (Phase 2)
+    "ToolSpec",
+    "ToolCall",
+    "ToolResult",
+    "Subgoal",
+    "Plan",
+    "PlanRevision",
+    "SandboxSpec",
+    "SandboxResult",
+    "ToolBroker",
+    "Planner",
+    "Sandbox",
 ]
