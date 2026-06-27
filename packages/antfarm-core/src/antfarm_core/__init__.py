@@ -21,6 +21,16 @@ from antfarm_core.audit import (
 )
 from antfarm_core.compartment.method import decide, is_go
 from antfarm_core.compartment.spec import CompartmentSpec
+from antfarm_core.confine import (
+    AgentIdentity,
+    CapabilityBroker,
+    CapabilityToken,
+    ConfinementVerdict,
+    Provenance,
+    RuleOfTwoEnforcer,
+    TaintLabel,
+    TaintTracker,
+)
 from antfarm_core.control import (
     ActionRequest,
     ConsumptionSample,
@@ -152,4 +162,13 @@ __all__ = [
     "Check",
     "Verifier",
     "EscalationGate",
+    # security & confinement (Phase 4)
+    "TaintLabel",
+    "Provenance",
+    "AgentIdentity",
+    "CapabilityToken",
+    "ConfinementVerdict",
+    "CapabilityBroker",
+    "TaintTracker",
+    "RuleOfTwoEnforcer",
 ]
