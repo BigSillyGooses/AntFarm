@@ -181,3 +181,18 @@ class DurableExecutor(Protocol):
     ``request_id``, replays committed results idempotently. Implemented by C1.3."""
 
     def submit(self, request: ActionRequest, effect: Callable[[], Any]) -> StepResult: ...
+
+
+@runtime_checkable
+class Disposer(Protocol):
+    """The control-plane chokepoint: mediate + commit one proposed action through
+    stop -> governor -> policy -> durable. Implemented by the Phase-1 assembled
+    ControlPlane; depended on by the Phase-2 tool broker so every tool call routes
+    through the chokepoint WITHOUT importing the assembly package."""
+
+    def dispose(
+        self,
+        request: ActionRequest,
+        effect: Callable[[], Any],
+        sample: ConsumptionSample,
+    ) -> StepResult: ...

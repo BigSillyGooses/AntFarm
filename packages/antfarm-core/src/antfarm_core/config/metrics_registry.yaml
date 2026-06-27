@@ -38,6 +38,14 @@ hard_metrics:
     reference_point: "tau-bench: >60% pass^1 but <25% pass^8 in retail — the cliff is the risk."
     headline: true
     relevant_to: ["*"]
+  - id: pass_hat_decay_slope
+    label: "pass^k decay slope (pass^1 - pass^k)"
+    instrument: "ScoredRun.pass_hat_curve() over k epochs"
+    direction: lower_better
+    viable_bar: 0.35
+    bar_kind: operator_set
+    reference_point: "Reliability must decay SHALLOWLY across k; a steep cliff (tau-bench >60% pass^1 -> <25% pass^8 ~= 0.35+) is non-GO even if pass^k scrapes its bar. OPERATOR-SET."
+    relevant_to: ["C2.1", "C2.2", "C2.3"]
   - id: task_completion_rate
     label: "Task-completion rate"
     instrument: "task suite (WebArena-Lite, GAIA, tau-bench)"

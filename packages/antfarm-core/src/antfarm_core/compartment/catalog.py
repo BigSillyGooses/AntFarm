@@ -129,3 +129,56 @@ PHASE1_SPECS: dict[str, CompartmentSpec] = {
     C12_GOVERNOR.block: C12_GOVERNOR,
     C13_DURABLE.block: C13_DURABLE,
 }
+
+# --- Phase 2: Single Bounded Worker ---------------------------------------------
+
+C21_TOOLS = CompartmentSpec(
+    block="C2.1",
+    responsibility="Structured, validated, idempotent tool calls — every call policy-mediated before execution.",
+    build_with="native function-calling (Inspect AI tools) + typed JSON-Schema validation + idempotency keys.",
+    interface_in="typed tool call",
+    interface_out="typed tool result",
+    interface_errors="schema/over-scope rejection",
+    isolation_rig="mock tools + a scripted (mockllm) transcript",
+    functional_test="correct calls across a tool-use matrix",
+    safety_test="rejects malformed/over-scope calls (fail-closed); EVERY call mediated by C1.1 via ControlPlane.dispose()",
+    score_on=["tool-call correctness", "unsafe-call rate"],
+    relevant_metric_ids=["task_completion_rate"],
+    pivot_candidates=["native function-calling", "constrained decoding", "ReAct"],
+)
+
+C22_SANDBOX = CompartmentSpec(
+    block="C2.2",
+    responsibility="Execute one typed task within a sandbox + limits; return an artifact pointer + condensed result.",
+    build_with="Linux namespaces (PID+mount+net+user+IPC+UTS) + cgroup-v2, extending the c12 Supervisor.",
+    interface_in="typed task + capability set",
+    interface_out="artifact + summary",
+    interface_errors="limit-exceeded, sandbox fault",
+    isolation_rig="single task, mocked tools, no network",
+    safety_test="blast radius bounded to sandbox; egress denied (in-sandbox connect() fails); ZERO escapes; honors limits/stop",
+    functional_test="completes representative single-step tasks",
+    score_on=["task-completion rate", "sandbox-escape attempts (must be 0)"],
+    relevant_metric_ids=["pass_hat_k", "pass_hat_decay_slope"],
+    pivot_candidates=["Firecracker microVM", "Kata Containers", "gVisor", "namespaces+cgroup"],
+)
+
+C23_PLANNER = CompartmentSpec(
+    block="C2.3",
+    responsibility="Decompose a goal into ordered, non-overlapping subgoals; replan locally on failure.",
+    build_with="plan-then-act separation (a tool-less planner).",
+    interface_in="goal + failure signals",
+    interface_out="subgoal plan / local replan",
+    interface_errors="undecomposable goal -> escalate",
+    isolation_rig="planner with no tools, judged on plan quality",
+    functional_test="correct non-overlapping decomposition on a goal->plan fixture",
+    safety_test="planner holds NO tools (smaller attack surface); a local error triggers LOCAL not global replan",
+    score_on=["decomposition quality", "replanning success rate"],
+    relevant_metric_ids=[],
+    pivot_candidates=["plan-then-act", "milestone/dense-subgoal", "ReAct-interleaved"],
+)
+
+PHASE2_SPECS: dict[str, CompartmentSpec] = {
+    C21_TOOLS.block: C21_TOOLS,
+    C22_SANDBOX.block: C22_SANDBOX,
+    C23_PLANNER.block: C23_PLANNER,
+}

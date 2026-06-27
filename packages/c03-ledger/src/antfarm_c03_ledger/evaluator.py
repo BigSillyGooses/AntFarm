@@ -53,6 +53,7 @@ from .bands import recommend
 # time-horizon metrics — they are produced by later-phase harnesses, not Phase 0).
 _EXTRACTORS: dict[str, Callable[[ScoredRun], float | None]] = {
     "pass_hat_k": lambda run: run.pass_hat_k(),
+    "pass_hat_decay_slope": lambda run: run.pass_hat_decay_slope(),
     "task_completion_rate": lambda run: run.task_completion_rate(),
     "cost_per_success": lambda run: run.cost_per_success(),
     "latency_p50_s": lambda run: run.ledger.latency_p50_s,
