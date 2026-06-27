@@ -21,6 +21,21 @@ from antfarm_core.audit import (
 )
 from antfarm_core.compartment.method import decide, is_go
 from antfarm_core.compartment.spec import CompartmentSpec
+from antfarm_core.control import (
+    ActionRequest,
+    ConsumptionSample,
+    Decision,
+    DurableExecutor,
+    EmergencyStop,
+    GovernorVerdict,
+    Limits,
+    PolicyDecision,
+    PolicyEngine,
+    ResourceGovernor,
+    StepResult,
+    StopReason,
+    StopVerdict,
+)
 from antfarm_core.metrics.model import (
     Band,
     DecisionRecord,
@@ -77,4 +92,18 @@ __all__ = [
     "SutHandle",
     "TaskInput",
     "TaskOutput",
+    # control plane (Phase 1)
+    "Decision",
+    "ActionRequest",
+    "PolicyDecision",
+    "ConsumptionSample",
+    "Limits",
+    "StopReason",
+    "StopVerdict",
+    "GovernorVerdict",
+    "StepResult",
+    "PolicyEngine",
+    "ResourceGovernor",
+    "EmergencyStop",
+    "DurableExecutor",
 ]
