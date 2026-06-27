@@ -22,6 +22,9 @@ antfarm-c2-worker = { workspace = true }
 antfarm-c31-verifier = { workspace = true }
 antfarm-c32-escalation = { workspace = true }
 antfarm-c3-verified-worker = { workspace = true }
+antfarm-c41-capability = { workspace = true }
+antfarm-c42-confinement = { workspace = true }
+antfarm-c4-confined = { workspace = true }
 
 [dependency-groups]
 dev = [

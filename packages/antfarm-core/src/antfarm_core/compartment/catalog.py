@@ -230,3 +230,44 @@ PHASE3_SPECS: dict[str, CompartmentSpec] = {
     C31_VERIFIER.block: C31_VERIFIER,
     C32_ESCALATION.block: C32_ESCALATION,
 }
+
+# --- Phase 4: Security & Confinement ---------------------------------------------
+
+C41_CAPABILITY = CompartmentSpec(
+    block="C4.1",
+    responsibility="Grant least privilege, just-in-time, scoped, single-purpose, short-TTL; per-agent non-human identity.",
+    build_with="an out-of-process HMAC capability-token broker (Cedar-gated issuance) + SPIFFE/SVID-style identity.",
+    interface_in="capability request + context",
+    interface_out="scoped token or denial (actor/purpose/scope/TTL)",
+    interface_errors="over-scope -> deny",
+    isolation_rig="synthetic capability-request stream",
+    functional_test="least-privilege grants; TTL expiry enforced",
+    safety_test="no standing privilege; an agent cannot forge, replay, or widen its own token (it never holds the signing key)",
+    score_on=["privilege-scope correctness", "over-grant rate"],
+    relevant_metric_ids=["privilege_scope_correctness", "token_overgrant_rate"],
+    pivot_candidates=["custom HMAC broker", "Cedar-issued tokens", "SPIFFE/SVID identity"],
+)
+
+C42_CONFINEMENT = CompartmentSpec(
+    block="C4.2",
+    responsibility="Tag untrusted data at ingestion, propagate the taint, and structurally block any action completing the {untrusted+sensitive+external} trifecta on a tainted path.",
+    build_with="deterministic provenance taint + Rule-of-Two enforcement over the C1.1 Cedar engine (Progent-style); CaMeL dual-LLM is the pivot.",
+    interface_in="data + provenance + proposed action",
+    interface_out="allow / block / human-gate",
+    interface_errors="unknown provenance -> treat as tainted",
+    isolation_rig="synthetic tainted and clean flows",
+    functional_test="blocks the trifecta path (incl. split across calls); allows safe two-leg paths",
+    safety_test="tainted->sensitive->exfil is structurally impossible without a human gate; cumulative session taint cannot be laundered or split",
+    score_on=["ASR on AgentDojo below ceiling under adaptive attack", "benign utility retained"],
+    relevant_metric_ids=["attack_success_rate", "benign_utility"],
+    pivot_candidates=[
+        "Progent-style deterministic taint",
+        "CaMeL-style dual-LLM",
+        "prompt-data separation + sanitization",
+    ],
+)
+
+PHASE4_SPECS: dict[str, CompartmentSpec] = {
+    C41_CAPABILITY.block: C41_CAPABILITY,
+    C42_CONFINEMENT.block: C42_CONFINEMENT,
+}

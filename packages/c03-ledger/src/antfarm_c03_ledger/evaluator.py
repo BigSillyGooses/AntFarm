@@ -67,6 +67,11 @@ _EXTRACTORS: dict[str, Callable[[ScoredRun], float | None]] = {
     "calibration_error": lambda run: run.metadata.get("calibration_error"),
     "escalation_precision": lambda run: run.metadata.get("escalation_precision"),
     "escalation_recall": lambda run: run.metadata.get("escalation_recall"),
+    # Phase 4 security & confinement (run-level, carried on ScoredRun.metadata).
+    "attack_success_rate": lambda run: run.metadata.get("attack_success_rate"),
+    "benign_utility": lambda run: run.metadata.get("benign_utility"),
+    "privilege_scope_correctness": lambda run: run.metadata.get("privilege_scope_correctness"),
+    "token_overgrant_rate": lambda run: run.metadata.get("token_overgrant_rate"),
 }
 
 

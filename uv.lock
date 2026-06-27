@@ -29,6 +29,9 @@ members = [
     "antfarm-c3-verified-worker",
     "antfarm-c31-verifier",
     "antfarm-c32-escalation",
+    "antfarm-c4-confined",
+    "antfarm-c41-capability",
+    "antfarm-c42-confinement",
     "antfarm-core",
 ]
 
@@ -507,6 +510,65 @@ requires-dist = [
 name = "antfarm-c32-escalation"
 version = "0.0.0"
 source = { editable = "packages/c32-escalation" }
+dependencies = [
+    { name = "antfarm-c11-policy" },
+    { name = "antfarm-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "antfarm-c11-policy", editable = "packages/c11-policy" },
+    { name = "antfarm-core", editable = "packages/antfarm-core" },
+]
+
+[[package]]
+name = "antfarm-c4-confined"
+version = "0.0.0"
+source = { editable = "packages/c4-confined" }
+dependencies = [
+    { name = "antfarm-c01-harness" },
+    { name = "antfarm-c02-spine" },
+    { name = "antfarm-c03-ledger" },
+    { name = "antfarm-c1-control-plane" },
+    { name = "antfarm-c11-policy" },
+    { name = "antfarm-c13-durable" },
+    { name = "antfarm-c2-worker" },
+    { name = "antfarm-c21-tools" },
+    { name = "antfarm-c41-capability" },
+    { name = "antfarm-c42-confinement" },
+    { name = "antfarm-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "antfarm-c01-harness", editable = "packages/c01-harness" },
+    { name = "antfarm-c02-spine", editable = "packages/c02-spine" },
+    { name = "antfarm-c03-ledger", editable = "packages/c03-ledger" },
+    { name = "antfarm-c1-control-plane", editable = "packages/c1-control-plane" },
+    { name = "antfarm-c11-policy", editable = "packages/c11-policy" },
+    { name = "antfarm-c13-durable", editable = "packages/c13-durable" },
+    { name = "antfarm-c2-worker", editable = "packages/c2-worker" },
+    { name = "antfarm-c21-tools", editable = "packages/c21-tools" },
+    { name = "antfarm-c41-capability", editable = "packages/c41-capability" },
+    { name = "antfarm-c42-confinement", editable = "packages/c42-confinement" },
+    { name = "antfarm-core", editable = "packages/antfarm-core" },
+]
+
+[[package]]
+name = "antfarm-c41-capability"
+version = "0.0.0"
+source = { editable = "packages/c41-capability" }
+dependencies = [
+    { name = "antfarm-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "antfarm-core", editable = "packages/antfarm-core" }]
+
+[[package]]
+name = "antfarm-c42-confinement"
+version = "0.0.0"
+source = { editable = "packages/c42-confinement" }
 dependencies = [
     { name = "antfarm-c11-policy" },
     { name = "antfarm-core" },
