@@ -6,7 +6,9 @@ description = "Phase 4 assembly: the ConfinedWorker + the ★ ASR security gate.
 requires-python = ">=3.11"
 dependencies = [
   "antfarm-core",
+  "antfarm-c1-control-plane",
   "antfarm-c11-policy",
+  "antfarm-c13-durable",
   "antfarm-c21-tools",
   "antfarm-c2-worker",
   "antfarm-c41-capability",
