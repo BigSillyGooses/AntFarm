@@ -10,7 +10,14 @@ from __future__ import annotations
 from typing import Any
 
 from antfarm_c21_tools import ControlPlaneToolBroker, ToolRegistry
-from antfarm_core import ActionRequest, ConsumptionSample, StepResult, ToolCall, ToolSpec
+from antfarm_core import (
+    SCALAR_RESULT_KEY,
+    ActionRequest,
+    ConsumptionSample,
+    StepResult,
+    ToolCall,
+    ToolSpec,
+)
 
 
 class AllowAllDisposer:
@@ -26,7 +33,7 @@ class AllowAllDisposer:
     def dispose(self, request: ActionRequest, effect, sample: ConsumptionSample) -> StepResult:
         self.dispatched.append(request)
         raw = effect()
-        result = raw if isinstance(raw, dict) else {"value": raw}
+        result = raw if isinstance(raw, dict) else {SCALAR_RESULT_KEY: raw}
         return StepResult(
             request_id=request.request_id, committed=True, result=result, replayed=False
         )

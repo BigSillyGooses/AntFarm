@@ -32,6 +32,7 @@ from antfarm_core.confine import (
     TaintTracker,
 )
 from antfarm_core.control import (
+    SCALAR_RESULT_KEY,
     ActionRequest,
     ConsumptionSample,
     Decision,
@@ -47,6 +48,8 @@ from antfarm_core.control import (
     StopReason,
     StopVerdict,
 )
+from antfarm_core.framing import encode as encode_frame
+from antfarm_core.framing import read_frame
 from antfarm_core.metrics.model import (
     Band,
     DecisionRecord,
@@ -135,6 +138,9 @@ __all__ = [
     "StopReason",
     "StopVerdict",
     "GovernorVerdict",
+    "SCALAR_RESULT_KEY",
+    "encode_frame",
+    "read_frame",
     "StepResult",
     "PolicyEngine",
     "ResourceGovernor",

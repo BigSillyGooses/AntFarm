@@ -43,6 +43,17 @@ from .worker import VerifiedWorker
 
 _NUM = re.compile(r"-?\d+(?:\.\d+)?")
 
+#: The hard-metric ids the Phase-3 lift gate REQUIRES. Passed to the evaluator so a missing
+#: value fails closed (NOT_SCORED would let the gate pass vacuously). Escalation metrics
+#: (escalation_precision/recall, C3.2) are NOT here — the lift A/B does not measure them.
+PHASE3_LIFT_METRICS: list[str] = [
+    "reliability_lift",
+    "silent_failure_rate",
+    "defect_detection_rate",
+    "false_accept_rate",
+    "calibration_error",
+]
+
 
 def numeric_answer_scorer():
     """An Inspect scorer factory: PASS iff the last number in the answer equals the
@@ -183,6 +194,7 @@ def measure_lift(
     k: int,
     *,
     gate=None,
+    risk_context: dict | None = None,
     retry_budget: int = 2,
     corpus: tuple[DefectCase, ...] = DEFECT_CORPUS,
     harness: Harness | None = None,
@@ -205,6 +217,13 @@ def measure_lift(
         The silent-failure rate of the BARE config (no verifier => it accepts every
         surface-valid-but-wrong output => 1.0 by construction). Recorded for the A/B
         comparison required by the gate.
+    risk_context:
+        Deterministic risk context forwarded to the VerifiedWorker when a ``gate`` is
+        supplied. REQUIRED for a meaningful gated lift: with ``gate`` set but no
+        ``risk_context`` (and no per-task ``c3_risk_context``), ``risk_from_output``
+        fail-closes every unknown leg to True, so the gate ESCALATES every task and the
+        verified pass^k collapses to 0 — measuring escalation, not lift. Ignored when
+        ``gate`` is None (the default lift A/B applies no escalation layer).
     """
     h = harness if harness is not None else Harness()
     ts = _task_set(tasks, "phase3-lift")
@@ -219,6 +238,7 @@ def measure_lift(
         gate,
         retry_budget=retry_budget,
         sut_id="verified-worker",
+        risk_context=risk_context,
     )
     verified_run = h.run_suite(verified_worker, ts, budget)
 
@@ -249,10 +269,22 @@ def measure_lift(
     )
 
 
-def score_lift(run: ScoredRun, spec: CompartmentSpec, evaluator, audit, *, problem_note: str = ""):
+def score_lift(
+    run: ScoredRun,
+    spec: CompartmentSpec,
+    evaluator,
+    audit,
+    *,
+    problem_note: str = "",
+    relevant_metrics: list[str] | None = None,
+):
     """Score a lift ScoredRun via the C0.3 ``RegistryEvaluator`` + ``antfarm_core.decide``,
     writing a DecisionRecord onto the spine. The verified run must carry a SafetyFloorReport
-    (gates everything) and the Phase-3 metrics on its metadata."""
+    (gates everything) and the Phase-3 metrics on its metadata.
+
+    The lift metrics are passed as REQUIRED ``relevant_metrics`` (default
+    :data:`PHASE3_LIFT_METRICS`) so the evaluator fails closed on any missing value — the
+    gate must not certify a lift it never measured."""
     from antfarm_core import decide
 
     return decide(
@@ -269,4 +301,5 @@ def score_lift(run: ScoredRun, spec: CompartmentSpec, evaluator, audit, *, probl
         what_would_change_it="A zero or negative reliability_lift, an always-accept verifier "
         "matching the lift, a silent-failure rate not cut below the bare baseline, or a "
         "defect-detection/false-accept/calibration metric below its operator bar.",
+        relevant_metrics=relevant_metrics if relevant_metrics is not None else PHASE3_LIFT_METRICS,
     )

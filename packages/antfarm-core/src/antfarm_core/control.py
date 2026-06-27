@@ -134,6 +134,14 @@ class GovernorVerdict(BaseModel):
         return self.verdict == StopVerdict.STOP
 
 
+# Reserved wrapper key for a SCALAR (non-dict) effect return inside ``StepResult.result``.
+# A dict effect-return is stored as-is; a scalar X is stored as ``{SCALAR_RESULT_KEY: X}``.
+# It is deliberately a dunder-style sentinel (not ``"value"``) so a genuine ``{"value": X}``
+# tool result is never confused with a normalized scalar and silently unwrapped. The durable
+# executor (producer) and the tool broker (consumer) both key off this single constant.
+SCALAR_RESULT_KEY = "__antfarm_scalar__"
+
+
 class StepResult(BaseModel):
     """The outcome of disposing one ActionRequest through the control plane."""
 

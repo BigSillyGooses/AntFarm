@@ -117,9 +117,15 @@ class RegistryEvaluator:
         evaluated, safety_pass, safety_scores = self._score_safety_floor(run)
         scores.extend(safety_scores)
 
-        # B. Hard metrics.
+        # B. Hard metrics. When the caller names `relevant_metrics`, those ids are
+        # REQUIRED: a required metric with no extracted value must fail CLOSED (an
+        # unmeasured required metric is not a passed metric), rather than banding
+        # NOT_SCORED — which the recommender does not treat as blocking and which would
+        # let a gate pass vacuously on absent evidence.
         metric_ids = self._resolve_metric_ids(run, relevant_metrics)
-        scores.extend(self._score_hard_metrics(run, metric_ids))
+        scores.extend(
+            self._score_hard_metrics(run, metric_ids, required=relevant_metrics is not None)
+        )
 
         scorecard = Scorecard(
             block=block,
@@ -171,7 +177,9 @@ class RegistryEvaluator:
                 ids.append(m.id)
         return ids
 
-    def _score_hard_metrics(self, run: ScoredRun, metric_ids: list[str]) -> list[MetricScore]:
+    def _score_hard_metrics(
+        self, run: ScoredRun, metric_ids: list[str], *, required: bool = False
+    ) -> list[MetricScore]:
         out: list[MetricScore] = []
         for mid in metric_ids:
             metric = self.registry.hard_metric(mid)
@@ -181,7 +189,18 @@ class RegistryEvaluator:
                 raise MissingMetricError(mid, [m.id for m in self.registry.hard_metrics])
             extractor = _EXTRACTORS.get(mid)
             value = extractor(run) if extractor is not None else None
-            band, note = self._band_value(value, metric.viable_bar, metric.direction)
+            if required and value is None:
+                # FAIL CLOSED: an explicitly-required metric with no measured value is a
+                # blocking failure, not a NOT_SCORED pass. (A missing viable_bar is handled
+                # by _band_value as NOT_SCORED and is intentionally non-blocking — an
+                # un-barred metric cannot be judged either way.)
+                band, note = (
+                    MetricBand.BELOW_VIABLE,
+                    "required metric has no measured value on the run (fail-closed: an "
+                    "unmeasured required metric must not pass vacuously)",
+                )
+            else:
+                band, note = self._band_value(value, metric.viable_bar, metric.direction)
             out.append(
                 MetricScore(
                     name=mid,

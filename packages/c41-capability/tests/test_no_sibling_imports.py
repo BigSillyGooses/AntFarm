@@ -18,23 +18,15 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-# Every compartment basename other than our own. An import of any of these from the C4.1
-# source is a decoupling violation (deps: antfarm-core only).
-_FORBIDDEN_PREFIXES = (
-    "antfarm_c01",
-    "antfarm_c02",
-    "antfarm_c03",
-    "antfarm_c11",
-    "antfarm_c12",
-    "antfarm_c13",
-    "antfarm_c21",
-    "antfarm_c22",
-    "antfarm_c23",
-    "antfarm_c31",
-    "antfarm_c32",
-    "antfarm_c42",
-    "antfarm_c4_confined",
-)
+# Our own package prefix (always allowed). Every OTHER antfarm_c* package is a sibling and
+# forbidden (deps: antfarm-core only). Siblings are DERIVED, not hand-listed: the old tuple
+# had to be maintained by hand and would silently miss any newly added compartment.
+_OWN_PREFIX = "antfarm_c41"
+
+
+def _is_sibling(mod: str) -> bool:
+    # A sibling compartment package: antfarm_c<...> but not the shared antfarm_core.
+    return mod.startswith("antfarm_c") and not mod.startswith("antfarm_core")
 
 
 def _iter_imports(tree: ast.AST):
@@ -53,6 +45,9 @@ def test_zero_sibling_compartment_imports():
     for py in pkg_dir.rglob("*.py"):
         tree = ast.parse(py.read_text(), filename=str(py))
         for mod in _iter_imports(tree):
-            if mod.startswith(_FORBIDDEN_PREFIXES):
-                offenders.append(f"{py.name}: imports {mod}")
+            if not _is_sibling(mod):
+                continue
+            if mod.startswith(_OWN_PREFIX):
+                continue
+            offenders.append(f"{py.name}: imports {mod}")
     assert not offenders, f"sibling compartment imports found: {offenders}"

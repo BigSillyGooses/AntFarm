@@ -205,8 +205,15 @@ class _BrokerState:
 
 def _handle_conn(conn, state: _BrokerState) -> None:
     """Read one request frame, dispatch ISSUE/VERIFY, write one response. Never raises out."""
+    # Default the request_id INSIDE the try-guarded scope: a malformed/EOF/oversized frame
+    # makes read_frame raise before `request` is bound, so it must never be referenced after
+    # the except block (that would be an UnboundLocalError escaping the accept loop and
+    # killing the sole token signer — a single bad packet bricking every later tool call).
+    request_id: Any = None
     try:
         request = read_frame(conn)
+        if isinstance(request, dict):
+            request_id = request.get("request_id")
         op = request.get("op")
         if op == OP_ISSUE:
             identity = AgentIdentity(**request["identity"])
@@ -231,7 +238,7 @@ def _handle_conn(conn, state: _BrokerState) -> None:
             response = {"disposition": DISP_ERROR, "reason": f"unknown_op:{op!r}"}
     except Exception as exc:  # noqa: BLE001 — broker must never crash on bad input
         response = {"disposition": DISP_ERROR, "reason": f"broker_error:{type(exc).__name__}"}
-    response["request_id"] = request.get("request_id") if isinstance(request, dict) else None
+    response["request_id"] = request_id
     try:
         conn.sendall(encode(response))
     except OSError:

@@ -13,12 +13,16 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-# Sibling compartment import prefixes that must never appear.
-_FORBIDDEN_PREFIXES = (
-    "antfarm_c02",
-    "antfarm_c03",
-    "antfarm_c04",
-)
+# Our own package prefix (always allowed). Sibling compartments are DERIVED, not
+# hand-listed: a hardcoded allow/deny list silently goes stale as compartments are added
+# (the old list named non-existent prefixes and matched none of the real ones, so the
+# guard caught nothing).
+_OWN_PREFIX = "antfarm_c01"
+
+
+def _is_sibling(mod: str) -> bool:
+    # A sibling compartment package: antfarm_c<...> but not the shared antfarm_core.
+    return mod.startswith("antfarm_c") and not mod.startswith("antfarm_core")
 
 
 def _iter_imports(tree: ast.AST):
@@ -37,6 +41,9 @@ def test_zero_sibling_compartment_imports():
     for py in pkg_dir.rglob("*.py"):
         tree = ast.parse(py.read_text(), filename=str(py))
         for mod in _iter_imports(tree):
-            if mod.startswith(_FORBIDDEN_PREFIXES):
-                offenders.append(f"{py.name}: imports {mod}")
+            if not _is_sibling(mod):
+                continue
+            if mod.startswith(_OWN_PREFIX):
+                continue
+            offenders.append(f"{py.name}: imports {mod}")
     assert not offenders, f"sibling compartment imports found: {offenders}"

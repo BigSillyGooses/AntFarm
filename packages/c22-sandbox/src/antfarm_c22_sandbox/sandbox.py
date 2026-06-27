@@ -175,9 +175,12 @@ def _write_userns_maps(host_uid: int, host_gid: int) -> None:
 # An off-box address used only as a connect() target to PROVE egress is dead. We
 # never expect a successful handshake; the point is the kernel routing verdict.
 _EGRESS_PROBE = ("1.1.1.1", 443)
-_EGRESS_DENIED_ERRNOS = frozenset(
-    {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ETIMEDOUT, errno.ECONNREFUSED}
-)
+# Only errnos that prove the SYN had NOWHERE to go count as "egress denied". ECONNREFUSED
+# (a host sent an RST) and ETIMEDOUT (kernel connect timeout) BOTH mean the packet was
+# routed off-box and reached — or was handled by — something downstream, i.e. egress is
+# OPEN. Treating them as "denied" would falsely certify a leaking sandbox as contained, so
+# they are deliberately excluded (fail-safe: ambiguous outcomes read as NOT blocked below).
+_EGRESS_DENIED_ERRNOS = frozenset({errno.ENETUNREACH, errno.EHOSTUNREACH})
 
 
 def _probe_egress_denied() -> bool:

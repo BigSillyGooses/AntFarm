@@ -33,6 +33,7 @@ import json
 from typing import Any
 
 from antfarm_core import (
+    SCALAR_RESULT_KEY,
     ActionRequest,
     ConsumptionSample,
     Disposer,
@@ -49,16 +50,18 @@ __all__ = ["ControlPlaneToolBroker"]
 def _content_str(result: dict | None) -> str | None:
     """Render the durable ``StepResult.result`` dict as model-visible content.
 
-    The durable executor normalizes a scalar effect return to ``{"value": ...}`` and a
-    dict return as-is; ``None`` stays ``None``. We surface a compact JSON string (or the
-    bare scalar's string) so the worker sees a stable, typed payload.
+    The durable executor wraps a scalar effect return under the reserved
+    :data:`~antfarm_core.SCALAR_RESULT_KEY` and passes a dict return through as-is;
+    ``None`` stays ``None``. We surface a compact JSON string (or the bare scalar's string)
+    so the worker sees a stable, typed payload.
     """
     if result is None:
         return None
-    # Unwrap the scalar-normalization the durable executor applied, so a tool that
-    # returned a plain string/number reads back as that value, not {"value": ...}.
-    if set(result.keys()) == {"value"}:
-        inner = result["value"]
+    # Unwrap ONLY the executor's reserved scalar wrapper, so a tool that returned a plain
+    # string/number reads back as that value. A genuine dict result — even ``{"value": X}`` —
+    # is rendered as JSON unchanged (the reserved key cannot collide with it).
+    if set(result.keys()) == {SCALAR_RESULT_KEY}:
+        inner = result[SCALAR_RESULT_KEY]
         if isinstance(inner, str):
             return inner
         return json.dumps(inner, sort_keys=True, separators=(",", ":"), default=str)
