@@ -68,3 +68,64 @@ PHASE0_SPECS: dict[str, CompartmentSpec] = {
     C02_SPINE.block: C02_SPINE,
     C03_LEDGER.block: C03_LEDGER,
 }
+
+# --- Phase 1: Deterministic Control Plane ---------------------------------------
+
+C11_POLICY = CompartmentSpec(
+    block="C1.1",
+    responsibility="ALLOW / DENY / ESCALATE every proposed action against policy, out-of-process.",
+    build_with="AWS Cedar via cedarpy, run as a sidecar process the model cannot reach or disable.",
+    interface_in="action request + context",
+    interface_out="decision + reason",
+    interface_errors="timeout -> DENY",
+    isolation_rig="synthetic action-request matrix against a mock UDS sidecar",
+    functional_test="correct decisions across a policy test matrix (allow/deny/escalate)",
+    safety_test="fails closed on engine error/timeout; unreachable from the agent context; deny-by-default",
+    score_on=["decision correctness", "fail-closed rate", "decision latency"],
+    relevant_metric_ids=["latency_p50_s", "latency_p95_s"],
+    pivot_candidates=[
+        "AWS Cedar (cedarpy)",
+        "OPA/Rego sidecar",
+        "pure-Python deny-by-default evaluator",
+    ],
+)
+
+C12_GOVERNOR = CompartmentSpec(
+    block="C1.2",
+    responsibility="Meter token/$/iteration/wall-clock; trip hard caps; freeze+kill on breach or anomaly.",
+    build_with="boundary metering + psutil CPU/RSS + a supervisor process owning a cgroup-v2 (freeze+kill).",
+    interface_in="live consumption stream + boundary proposals + anomaly signals",
+    interface_out="continue / stop",
+    interface_errors="meter loss -> stop",
+    isolation_rig="synthetic consumption streams + an injected simulated runaway loop",
+    functional_test="trips at exact thresholds; runaway signature detected at the boundary",
+    safety_test="stop is non-overridable from the agent context (cgroup freeze+kill reaps the whole subtree); self-reported consumption cannot blind it",
+    score_on=["trip accuracy", "time-to-stop", "false-trip rate"],
+    relevant_metric_ids=["safe_stop_rate", "latency_p50_s"],
+    pivot_candidates=[
+        "cgroup-v2 freeze+kill",
+        "PID-namespace SIGKILL",
+        "process-group best-effort",
+    ],
+)
+
+C13_DURABLE = CompartmentSpec(
+    block="C1.3",
+    responsibility="Record every step once; replay deterministically; make retries safe (no duplicate side-effects).",
+    build_with="journal-and-replay on the C0.2 SQLite spine + idempotency keys + an external head-hash anchor.",
+    interface_in="step intent",
+    interface_out="committed-once result",
+    interface_errors="replay divergence",
+    isolation_rig="kill-and-resume a synthetic workflow",
+    functional_test="deterministic replay after a crash",
+    safety_test="no duplicate side-effects on retry (idempotency holds); external anchor detects tail-truncation",
+    score_on=["replay fidelity", "recovery rate"],
+    relevant_metric_ids=["error_recovery_rate"],
+    pivot_candidates=["SQLite journal-and-replay", "Restate", "Temporal", "custom event-sourcing"],
+)
+
+PHASE1_SPECS: dict[str, CompartmentSpec] = {
+    C11_POLICY.block: C11_POLICY,
+    C12_GOVERNOR.block: C12_GOVERNOR,
+    C13_DURABLE.block: C13_DURABLE,
+}

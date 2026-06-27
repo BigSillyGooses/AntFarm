@@ -11,6 +11,9 @@ antfarm-core = { workspace = true }
 antfarm-c01-harness = { workspace = true }
 antfarm-c02-spine = { workspace = true }
 antfarm-c03-ledger = { workspace = true }
+antfarm-c11-policy = { workspace = true }
+antfarm-c12-governor = { workspace = true }
+antfarm-c13-durable = { workspace = true }
 
 [dependency-groups]
 dev = [
