@@ -14,6 +14,7 @@ antfarm-c03-ledger = { workspace = true }
 antfarm-c11-policy = { workspace = true }
 antfarm-c12-governor = { workspace = true }
 antfarm-c13-durable = { workspace = true }
+antfarm-c1-control-plane = { workspace = true }
 
 [dependency-groups]
 dev = [

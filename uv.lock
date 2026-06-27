@@ -12,6 +12,7 @@ members = [
     "antfarm-c01-harness",
     "antfarm-c02-spine",
     "antfarm-c03-ledger",
+    "antfarm-c1-control-plane",
     "antfarm-c11-policy",
     "antfarm-c12-governor",
     "antfarm-c13-durable",
@@ -316,6 +317,25 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "antfarm-core", editable = "packages/antfarm-core" }]
+
+[[package]]
+name = "antfarm-c1-control-plane"
+version = "0.0.0"
+source = { editable = "packages/c1-control-plane" }
+dependencies = [
+    { name = "antfarm-c11-policy" },
+    { name = "antfarm-c12-governor" },
+    { name = "antfarm-c13-durable" },
+    { name = "antfarm-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "antfarm-c11-policy", editable = "packages/c11-policy" },
+    { name = "antfarm-c12-governor", editable = "packages/c12-governor" },
+    { name = "antfarm-c13-durable", editable = "packages/c13-durable" },
+    { name = "antfarm-core", editable = "packages/antfarm-core" },
+]
 
 [[package]]
 name = "antfarm-c11-policy"
