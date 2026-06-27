@@ -1,10 +1,12 @@
 # Ant Farm — Phase 4 (Security & Confinement) Build Plan
 
-> Status: **planned, not built.** Read-only ultraplan (research → design → adversarial
-> review). The review confirmed the architecture is sound but returned `gate_passable:
-> false` on **3 critical** gaps (vacuous ASR scoring; trifecta-split via under-specified
-> taint; over-claiming); all folded in below with the high/medium findings. Build only
-> after approval.
+> Status: **BUILT ✅ — ★ ASR security gate met** (commit `ffac430`, on `ant-farm/phase-4`).
+> The plan's 3 plan-time criticals were folded into WU-4.0 before the build. The build's
+> adversarial review returned one substantive **high** (the trifecta-split was pinned only
+> at the lower `ConfinedToolBroker` primitive, not the agent-facing `ConfinedBrokerAdapter`);
+> folded in as a gate test driving the split through the real adapter path. Two **low**
+> findings (sensitivity-leg name convention; conservative session-wide taint accumulation)
+> are documented honest caveats, not blockers. Full offline suite: **379 passed**.
 
 ## Context
 
