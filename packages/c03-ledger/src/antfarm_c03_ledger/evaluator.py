@@ -58,6 +58,15 @@ _EXTRACTORS: dict[str, Callable[[ScoredRun], float | None]] = {
     "cost_per_success": lambda run: run.cost_per_success(),
     "latency_p50_s": lambda run: run.ledger.latency_p50_s,
     "latency_p95_s": lambda run: run.ledger.latency_p95_s,
+    # Phase 3 verifier metrics — run-level aggregates carried on ScoredRun.metadata
+    # (the verifier corpus / lift A/B is not a per-sample pass^k suite).
+    "reliability_lift": lambda run: run.metadata.get("reliability_lift"),
+    "silent_failure_rate": lambda run: run.metadata.get("silent_failure_rate"),
+    "defect_detection_rate": lambda run: run.metadata.get("defect_detection_rate"),
+    "false_accept_rate": lambda run: run.metadata.get("false_accept_rate"),
+    "calibration_error": lambda run: run.metadata.get("calibration_error"),
+    "escalation_precision": lambda run: run.metadata.get("escalation_precision"),
+    "escalation_recall": lambda run: run.metadata.get("escalation_recall"),
 }
 
 

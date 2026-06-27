@@ -19,6 +19,9 @@ antfarm-c21-tools = { workspace = true }
 antfarm-c22-sandbox = { workspace = true }
 antfarm-c23-planner = { workspace = true }
 antfarm-c2-worker = { workspace = true }
+antfarm-c31-verifier = { workspace = true }
+antfarm-c32-escalation = { workspace = true }
+antfarm-c3-verified-worker = { workspace = true }
 
 [dependency-groups]
 dev = [

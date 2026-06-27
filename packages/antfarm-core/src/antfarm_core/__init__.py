@@ -58,6 +58,16 @@ from antfarm_core.results import (
     TokenUsage,
 )
 from antfarm_core.sut import SutHandle, TaskInput, TaskOutput
+from antfarm_core.verify import (
+    Check,
+    CheckResult,
+    EscalationDecision,
+    EscalationGate,
+    RiskAttributes,
+    Verdict,
+    Verifier,
+    VerifierResult,
+)
 from antfarm_core.worker import (
     Plan,
     Planner,
@@ -133,4 +143,13 @@ __all__ = [
     "ToolBroker",
     "Planner",
     "Sandbox",
+    # independent verification (Phase 3)
+    "Verdict",
+    "CheckResult",
+    "VerifierResult",
+    "RiskAttributes",
+    "EscalationDecision",
+    "Check",
+    "Verifier",
+    "EscalationGate",
 ]
