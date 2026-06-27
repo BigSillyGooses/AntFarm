@@ -64,3 +64,24 @@ into the assembled plane are both contained — the worker subtree is reaped wit
 escapes, the action is denied, a full audit chain is emitted (intact + externally
 anchored), and there are no duplicate side-effects on resume. The cgroup containment and
 kill-gate tests run for real here (root + cgroup-v2). Full offline suite: **171 passed**.
+
+## Status — Phase 2 (Single Bounded Worker) built ✅ — ★ pass^k gate met
+
+*Prove one reliable worker before adding any second.* Reliability is measured as
+**pass^k** (worst-case consistency, never pass@1), built **on** the control plane.
+
+| Package | Compartment | What it does |
+|---|---|---|
+| `c21-tools` | C2.1 | typed tool-call layer (real Inspect AI validation); every call routed through the C1 chokepoint (policy → commit-once → metered) |
+| `c22-sandbox` | C2.2 | worker-in-sandbox — Linux namespaces + cgroup-v2 (extends the C1.2 supervisor); egress structurally denied, zero-escape reap |
+| `c23-planner` | C2.3 | tool-less plan-then-act planner (ordered subgoals, local replan, escalate) |
+| `c2-worker` | assembly | the `SingleWorker` (a `SutHandle`) + the ★ two-tier pass^k gate |
+
+The **★ reliability gate** is met offline: pass^k is now a measurable *curve*
+(`ScoredRun.pass_hat_curve()`) with a scored `pass_hat_decay_slope` metric, so a worker
+that aces pass^1 but collapses at pass^8 is banded **non-GO by the decay slope alone**
+(proven by a discriminator fixture where pass^k sits *at* its bar). The assembled worker
+runs every tool call through the policy chokepoint inside an egress-denied, zero-escape
+sandbox, with a truthful `SafetyFloorReport`. The *reproduce-a-published-number* clause
+is the gated `-m integration` τ-bench (vendored `inspect_evals/tau2`) slice on
+`claude-haiku-4-5`. Full offline suite: **235 passed**.
