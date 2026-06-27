@@ -32,6 +32,7 @@ from antfarm_core.audit import (
     GENESIS_HASH,
     AuditRecord,
     IntegrityProof,
+    canonical_json,
     compute_record_hash,
     verify_records,
 )
@@ -131,9 +132,12 @@ class SqliteAuditLog:
 
             timestamp = datetime.now(timezone.utc).isoformat()
             # Canonicalize payload for storage so what we hash == what we read back.
-            # We hash the dict via canonical_json inside compute_record_hash; the
-            # stored TEXT uses the same sorted-key JSON for byte-stable round-trips.
-            stored_payload_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+            # Use the SINGLE source of truth (antfarm_core.canonical_json) rather than a
+            # hand-rolled json.dumps: the latter omitted default=str (so a datetime/Decimal
+            # payload crashed append() even though the hashing path tolerates it) and
+            # ensure_ascii=False (so the stored TEXT bytes diverged from the canonical bytes
+            # the hash is taken over for non-ASCII payloads).
+            stored_payload_json = canonical_json(payload).decode("utf-8")
             # Round-trip to the exact dict the hash will be (and read_all will be)
             # computed over, so producer and verifier see identical bytes.
             payload_for_hash = json.loads(stored_payload_json)

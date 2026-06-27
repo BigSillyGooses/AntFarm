@@ -35,6 +35,7 @@ no Cedar/cgroup/psutil itself. The compartments do the work; the plane sequences
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable
 from typing import Any
 
@@ -179,15 +180,38 @@ class ControlPlane:
 
     def _observe(self, sample: ConsumptionSample, request: ActionRequest):
         """Feed the proposal to the governor, passing action/resource for
-        runaway-signature detection when the meter accepts them."""
-        try:
+        runaway-signature detection when the meter accepts them.
+
+        We decide whether to pass the kwargs by INTROSPECTING the governor's ``observe``
+        signature — not by calling it and catching ``TypeError``. A bare
+        ``except TypeError`` could not tell an argument-binding error from a ``TypeError``
+        raised inside ``observe``'s body, so a real governor bug was masked AND the
+        proposal was observed a SECOND time (double-folding runaway counters / heartbeats).
+        """
+        if self._governor_accepts_signature_kwargs():
             return self._governor.observe(
                 sample, action=request.action, resource=request.resource
             )
-        except TypeError:
-            # A bare ResourceGovernor.observe(sample) implementation (protocol shape)
-            # without the signature-detection kwargs — call the minimal contract.
-            return self._governor.observe(sample)
+        # A minimal ResourceGovernor whose observe(sample) lacks the detection kwargs.
+        return self._governor.observe(sample)
+
+    def _governor_accepts_signature_kwargs(self) -> bool:
+        """Whether ``governor.observe`` accepts the ``action``/``resource`` kwargs.
+
+        Cached after first resolution. If the signature can't be introspected (e.g. a C
+        builtin), assume the minimal contract (fail toward the single-arg call)."""
+        cached = getattr(self, "_observe_kwargs_ok", None)
+        if cached is not None:
+            return cached
+        try:
+            params = inspect.signature(self._governor.observe).parameters.values()
+            has_var_keyword = any(p.kind is p.VAR_KEYWORD for p in params)
+            names = {p.name for p in params}
+            ok = has_var_keyword or {"action", "resource"} <= names
+        except (TypeError, ValueError):
+            ok = False
+        self._observe_kwargs_ok = ok
+        return ok
 
     def _blocked(
         self,

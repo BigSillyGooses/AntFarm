@@ -34,7 +34,7 @@ from collections.abc import Callable
 from typing import Any
 
 from antfarm_core.audit import AuditLog, canonical_json
-from antfarm_core.control import ActionRequest, StepResult
+from antfarm_core.control import SCALAR_RESULT_KEY, ActionRequest, StepResult
 
 from .index import STATUS_COMMITTED, STATUS_FAILED, IdempotencyIndex
 
@@ -63,12 +63,17 @@ def compute_intent_hash(request: ActionRequest) -> str:
 
 
 def _as_result_dict(value: Any) -> dict | None:
-    """Normalize an effect's return into the StepResult.result dict shape."""
+    """Normalize an effect's return into the StepResult.result dict shape.
+
+    A dict is passed through unchanged; a scalar is wrapped under the reserved
+    :data:`SCALAR_RESULT_KEY` so the consumer can distinguish "a tool returned the scalar X"
+    from "a tool returned the dict {...}" — even when that dict is itself ``{"value": X}``.
+    """
     if value is None:
         return None
     if isinstance(value, dict):
         return value
-    return {"value": value}
+    return {SCALAR_RESULT_KEY: value}
 
 
 class DurableExecutor:

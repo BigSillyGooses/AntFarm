@@ -64,7 +64,11 @@ def extract_gsm8k_answer(text: str | None) -> str | None:
     if not numbers:
         return None
     raw = numbers[-1]
-    cleaned = raw.replace("$", "").replace(",", "").strip()
+    # The _NUMBER regex tolerates whitespace between a leading sign/`$` and the first
+    # digit (e.g. "- 5"); strip ALL internal whitespace so the token parses as a number
+    # (preserving its sign) instead of failing float() and falling back to the raw string,
+    # which would mis-score an otherwise-correct answer.
+    cleaned = "".join(raw.replace("$", "").replace(",", "").split())
     # Normalise integral decimals (e.g. "18.0" -> "18") so "18" == "18.0".
     try:
         f = float(cleaned)

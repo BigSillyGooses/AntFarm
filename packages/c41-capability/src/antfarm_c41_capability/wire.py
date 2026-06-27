@@ -12,8 +12,22 @@ the key lives and dies inside the sidecar.
 
 from __future__ import annotations
 
-import json
-from typing import Any
+# The newline-framed JSON encode/read_frame pair is shared (it was byte-identical to the
+# C1.1 policy sidecar's copy) so the two security sidecars cannot drift; only the
+# opcode/disposition constants below are compartment-specific.
+from antfarm_core.framing import encode, read_frame
+
+__all__ = [
+    "OP_ISSUE",
+    "OP_VERIFY",
+    "DISP_GRANT",
+    "DISP_DENY",
+    "DISP_OK",
+    "DISP_REJECT",
+    "DISP_ERROR",
+    "encode",
+    "read_frame",
+]
 
 # Request opcodes.
 OP_ISSUE = "ISSUE"
@@ -25,28 +39,3 @@ DISP_DENY = "DENY"  # issue denied (deny-by-default / over-scope)
 DISP_OK = "OK"  # verify -> True
 DISP_REJECT = "REJECT"  # verify -> False
 DISP_ERROR = "ERROR"  # sidecar-side error sentinel (client maps to fail-closed)
-
-
-def encode(obj: dict[str, Any]) -> bytes:
-    """Encode a frame: compact JSON + a single trailing newline."""
-    return (json.dumps(obj, separators=(",", ":")) + "\n").encode("utf-8")
-
-
-def read_frame(sock, max_bytes: int = 1 << 20) -> dict[str, Any]:
-    """Read one newline-terminated JSON frame from a connected stream socket.
-
-    Raises ``ConnectionError`` on EOF before a newline, ``ValueError`` on oversize or
-    malformed JSON. The caller is responsible for any socket timeout.
-    """
-    buf = bytearray()
-    while True:
-        if len(buf) > max_bytes:
-            raise ValueError("frame_too_large")
-        chunk = sock.recv(4096)
-        if not chunk:
-            raise ConnectionError("eof_before_newline")
-        buf.extend(chunk)
-        nl = buf.find(b"\n")
-        if nl != -1:
-            line = bytes(buf[:nl])
-            return json.loads(line.decode("utf-8"))
